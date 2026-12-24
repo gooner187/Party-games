@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-look="red">
+<head>
+<meta charset="utf-8">
+<title>Christmas party games</title>
+<meta name="claude:search" content="Two party games behind one home menu. Lip Reading: hold a phone above your head while friends silently mouth the word on screen. What Am I?: a picture quiz for a laptop on a big TV, showing extreme close-ups of everyday objects by category and difficulty, with a game-show reveal of the whole photo and its name. Bold full-screen design. Similar to Heads Up, charades and zoomed-in picture rounds.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="what-am-i/game.css">
+<style>
+:root{--bg:#c4122f;--ink:#fff;--btn:#ffd23f;--bi:#3a0610;--soft:rgba(60,0,10,.32);color-scheme:only light}
+[data-look=green]{--bg:#0a5c3a;--soft:rgba(0,25,12,.38)}
+[data-look=dark]{--bg:#08080a;--btn:#ff5a69;--bi:#1f0207;--soft:#2a2a31}
+[data-look=white]{--bg:#fff;--ink:#15121a;--btn:#c4122f;--bi:#fff;--soft:#e9e7ec}
+[data-look=yellow]{--bg:#ffd23f;--ink:#1c1206;--btn:#b50f2a;--bi:#fff;--soft:rgba(120,70,0,.2)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:700 17px/1.4 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden}
+h1,h2,.big,.word,.num{font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+button{font:900 17px/1.15 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:14px;min-height:48px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+button.big{background:var(--btn);color:var(--bi);font-size:30px;min-height:68px;padding:8px 34px;border-radius:20px}
+[hidden]{display:none!important}
+.screen{position:absolute;inset:0;overflow:auto}
+
+#home{display:grid;grid-template-rows:auto minmax(0,1fr) auto;text-align:center;overflow:hidden;
+ background:radial-gradient(circle,rgba(255,255,255,.55) 2.5px,transparent 3px) 0 0/74px 82px,radial-gradient(circle,rgba(255,255,255,.35) 1.5px,transparent 2px) 30px 40px/58px 66px,var(--bg)}
+[data-look=white] #home,[data-look=yellow] #home{background:radial-gradient(circle,rgba(196,18,47,.25) 2.5px,transparent 3px) 0 0/74px 82px,var(--bg)}
+#home h1{font-size:clamp(34px,11vw,56px);padding:24px 16px 8px}
+#home svg{width:100%;height:100%;display:block;overflow:visible}
+#home h1,.go{position:relative}
+.go{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px;background:var(--bg)}
+.go .big{flex:1 1 230px;max-width:360px}
+@media(orientation:landscape){
+ #home{grid-template:1fr auto/minmax(0,1fr) minmax(0,1.1fr);text-align:left}
+ #home svg{grid-area:1/1/3/2}
+ #home h1{align-self:end;font-size:clamp(32px,min(6.2vw,15vh),76px);padding:12px 24px 0 8px}
+ .go{justify-content:start;background:none;padding:18px 24px 6vh 8px}
+}
+claude-share{--claude-height:48px;--claude-radius:14px;--claude-color:var(--ink);--claude-background:var(--soft)}
+#setup{padding:16px max(16px,calc(50vw - 460px)) 0}
+#setup h2{font-size:30px;margin-bottom:12px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px;padding-bottom:16px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 1 auto}
+.opts [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#looks button{flex:1 1 0;padding:8px 4px;font-size:14px;border:3px solid transparent}
+#looks [aria-pressed=true]{border-color:var(--ink);outline:3px solid var(--bg);outline-offset:-6px}
+.step{display:flex;align-items:center;gap:12px;margin-top:8px}
+.step button{width:60px;font-size:26px}
+.step output{flex:1;text-align:center;font-size:20px}
+.foot{position:sticky;bottom:0;display:flex;gap:10px;padding:10px 0 14px;background:var(--bg)}
+.foot .big{flex:1;font-size:26px;min-height:60px}
+
+@media(orientation:landscape) and (max-height:480px){
+ #setup{padding-top:10px}#setup h2{font-size:24px;margin-bottom:4px}
+ .groups{gap:8px 24px;padding-bottom:8px}legend{padding-bottom:3px;font-size:15px}
+ .opts{flex-wrap:nowrap}#looks button{padding:4px 0;font-size:13px}.go{padding-block:12px 10px;gap:8px}.go .big{min-height:58px}.opts button{min-height:46px;padding:4px 8px;font-size:14px}
+ .foot{padding:6px 0 10px}.foot .big{min-height:54px}
+}
+
+#game{position:absolute;top:0;left:0;width:100%;height:100%;container-type:size;overflow:hidden;background:var(--bg)}
+#game.turn{transform-origin:0 0}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqh;text-align:center;padding:12px 6cqw}
+.mid h2{font-size:clamp(26px,11cqh,76px)}
+.mid p{margin:0;font-size:clamp(16px,5.5cqh,30px)}
+.num{font-size:42cqh;line-height:.95}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.row .big{font-size:clamp(22px,7.5cqh,38px);min-height:clamp(52px,17cqh,96px)}
+#play{overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 5cqw 0}
+.bar button{min-height:44px;padding:6px 14px;font-size:15px}
+.bar .stat{font:400 clamp(24px,9cqh,54px)/1 "Lilita One","Arial Black",sans-serif;margin:0 auto;white-space:nowrap;padding:2px 14px;border-radius:12px;font-variant-numeric:tabular-nums}
+.stat.low{background:var(--ink);color:var(--bg)}
+#tap{background:none;border-radius:0;margin:0 5cqw;padding:0;display:grid;place-items:center;overflow:hidden;position:relative;touch-action:none}
+.word{white-space:pre;line-height:1;text-align:center;display:block}
+#flash{position:absolute;inset:0;background:#12a150;color:#fff;display:grid;place-items:center;opacity:0;pointer-events:none;z-index:2;font-size:40cqh}
+#flash.on{animation:f .45s}
+@keyframes f{0%,45%{opacity:1}to{opacity:0}}
+#over{justify-content:safe center}
+#over .num{font-size:36cqh}
+#list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#list span{background:var(--soft);border-radius:9px;padding:3px 11px;font-size:16px}
+#list .no{background:none;text-decoration:line-through;opacity:.8}
+dialog{border:0;border-radius:22px;padding:22px;max-width:560px;width:calc(100% - 32px);max-height:calc(100% - 24px);background:#fff;color:#15121a}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{font-size:28px}dialog ol{padding-left:24px;margin:12px 0}dialog li{margin-bottom:7px}
+dialog button{background:#c4122f;color:#fff;width:100%}
+@media(prefers-reduced-motion:reduce){#flash.on{animation-timing-function:step-end}}
+</style>
+</head>
+<body>
+<!-- HOME MENU: choose a game -->
+<main id="hub" class="wai">
+ <h1>Pick a party game</h1>
+ <button type="button" id="pick-lip"><i id="hub-lip"></i><span class="cap"><strong>Lip Reading</strong><span>Mouth the words, guess the phrase. Play on a phone, held sideways.</span></span></button>
+ <button type="button" id="pick-wai"><span class="pic" style="background-image:url(what-am-i/photos/food/09-medium.webp)"></span><span class="q huge" aria-hidden="true">?</span><span class="cap"><strong>What Am I?</strong><span>Name the object from a tiny close-up. Play on a laptop plugged into the TV.</span></span></button>
+</main>
+
+<!-- GAME 1: LIP READING -->
+<div id="lip" hidden>
+<section id="home" class="screen">
+ <h1>Christmas Lip Reading Challenge</h1>
+ <svg viewBox="0 0 400 380" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A player in a Santa hat and headphones holding a phone above their head. The phone says Candy Cane.">
+  <ellipse cx="200" cy="410" rx="330" ry="72" fill="#fff"/><ellipse cx="90" cy="412" rx="190" ry="54" fill="#dcebf5"/>
+  <path d="M98 380C96 300 140 276 200 276s104 24 102 104z" fill="#11724a"/>
+  <path d="M250 284c36 12 53 42 52 96h-40c4-40 0-70-12-96z" fill="#0b5636"/>
+  <path d="M103 340q24-16 48 0t48 0 48 0 52 0" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 15"/>
+  <path d="M126 312C62 280 48 190 92 98" fill="none" stroke="#11724a" stroke-width="42" stroke-linecap="round"/>
+  <path d="M274 312c64-32 78-122 34-214" fill="none" stroke="#0b5636" stroke-width="42" stroke-linecap="round"/>
+  <path d="M77 130l36 14M323 130l-36 14" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+  <rect x="180" y="250" width="40" height="40" rx="16" fill="#d9925f"/>
+  <ellipse cx="200" cy="222" rx="54" ry="56" fill="#f2b483"/>
+  <path d="M232 178c22 26 24 68-4 92 40-14 40-74 4-92z" fill="#d9925f"/>
+  <path d="M143 206c4-52 34-76 66-76 40 0 62 28 72 66-14-14-20-14-26-6 2 6 2 10 2 16z" fill="#e8243f"/>
+  <path d="M220 131c36 4 54 34 61 65-14-14-20-14-26-6-6-26-16-44-35-59z" fill="#a90f28"/>
+  <rect x="136" y="188" width="128" height="27" rx="13.500" fill="#fff"/><circle cx="282" cy="204" r="15" fill="#fff"/>
+  <path d="M139 232C132 120 268 120 261 232" fill="none" stroke="#1b1b26" stroke-width="10"/>
+  <rect x="122" y="212" width="28" height="48" rx="13" fill="#ffd23f"/><rect x="250" y="212" width="28" height="48" rx="13" fill="#e0a91c"/>
+  <circle cx="180" cy="230" r="6" fill="#1b1b26"/><circle cx="220" cy="230" r="6" fill="#1b1b26"/>
+  <path d="M170 219q9-6 18-1M212 215q10-3 18 5" stroke="#6b3416" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="200" cy="256" rx="9" ry="11" fill="#7a1626"/><path d="M194 262q6-5 12 0-6 8-12 0z" fill="#ff8a93"/>
+  <rect x="70" y="8" width="260" height="122" rx="19" fill="#15151d"/><rect x="80" y="17" width="240" height="104" rx="11" fill="#fff"/>
+  <text x="200" y="62" text-anchor="middle" font-family="Lilita One,Arial Black,sans-serif" font-size="45" fill="#c4122f">Candy</text>
+  <text x="200" y="107" text-anchor="middle" font-family="Lilita One,Arial Black,sans-serif" font-size="45" fill="#c4122f">Cane</text>
+  <g fill="#f2b483"><rect x="66" y="74" width="30" height="17" rx="8.500"/><rect x="66" y="93" width="28" height="17" rx="8.500"/><rect x="304" y="74" width="30" height="17" rx="8.500"/><rect x="306" y="93" width="28" height="17" rx="8.500"/></g>
+ </svg>
+ <div class="go"><button class="big" id="start">START GAME</button><button id="how">How to play</button><button id="lip-hub" data-hub>All games</button><claude-share></claude-share></div>
+</section>
+
+<section id="setup" class="screen" hidden>
+ <h2>Set up the round</h2>
+ <div class="groups">
+  <fieldset><legend>Category</legend><div class="opts" id="cats"></div></fieldset>
+  <fieldset><legend>Timer</legend><div class="opts" id="times"></div>
+   <div class="step" id="step"><button id="less" aria-label="15 seconds less">−</button><output id="secs"></output><button id="more" aria-label="15 seconds more">+</button></div></fieldset>
+  <fieldset><legend>Word size</legend><div class="opts" id="sizes"></div></fieldset>
+  <fieldset><legend>Colours</legend><div class="opts" id="looks"></div></fieldset>
+ </div>
+ <div class="foot"><button data-go="home">Back</button><button class="big" id="begin">START ROUND</button></div>
+</section>
+
+<section id="game" hidden>
+ <div id="ready" class="screen mid"><h2 id="cue"></h2><div class="num" id="count">5</div><p>Hold it sideways above your head, screen facing your friends</p></div>
+ <div id="play" class="screen">
+  <div class="bar"><button data-go="home">Menu</button><button id="skip">Skip</button><div class="stat" id="clock" role="timer"></div><div class="stat" id="score"></div><button id="pause">Pause</button></div>
+  <button id="tap" aria-label="Correct, next word"><span class="word" id="word"></span></button>
+  <div id="flash" class="big" aria-hidden="true">✓</div>
+ </div>
+ <div id="paused" class="screen mid"><h2>Paused</h2><p id="left"></p>
+  <div class="row"><button class="big" id="resume">RESUME</button><button class="big" id="restart">RESTART</button></div>
+  <div class="row"><button id="recolour">Change colours</button><button id="resize">Change word size</button><button data-go="home">Main menu</button></div></div>
+ <div id="over" class="screen mid"><h2>Time’s up!</h2><div class="num" id="final"></div><p id="said"></p>
+  <div class="row"><button class="big" id="again">PLAY AGAIN</button><button data-go="setup">Change settings</button><button data-go="home">Main menu</button></div><div id="list"></div></div>
+</section>
+
+<dialog id="help"><h2>How to play</h2><ol>
+ <li>One player puts on headphones with loud music playing.</li>
+ <li>They hold the phone sideways above their head, screen facing everyone else.</li>
+ <li>Someone silently mouths the words on the screen. No sounds and no miming.</li>
+ <li>When the player says the right answer, tap anywhere on the word to score and get the next one.</li>
+ <li>Stuck? Press Skip, then hold the phone back up. The timer waits 3 seconds before the next word appears. Most points before time runs out wins.</li></ol><button id="shut">Got it</button></dialog>
+
+</div>
+
+<!-- GAME 2: WHAT AM I? -->
+<section id="wai-menu" class="wai" hidden>
+ <header><h1>What Am I?<small>The Zoomed-In Picture Quiz</small></h1>
+  <button type="button" id="wai-help">How to play</button><button type="button" id="wai-sound">Sound on</button><button type="button" id="wai-full" data-full>Full screen</button><button type="button" id="wai-hub" data-hub>All games</button></header>
+ <div class="cats" id="wai-cats" role="group" aria-label="Category"></div>
+ <div class="picks">
+  <fieldset><legend>Difficulty</legend><div class="seg" id="wai-levels"></div></fieldset>
+  <fieldset><legend>Colours</legend><div class="seg" id="wai-looks"></div></fieldset>
+  <div class="end"><button type="button" id="wai-credits">Photo credits</button><button type="button" id="wai-resume" hidden></button><button type="button" id="wai-start" class="go-big">START GAME</button></div>
+ </div>
+</section>
+<section id="wai-play" class="wai" hidden>
+ <div id="stage"><div id="rays"></div><div id="shot"></div><canvas id="burst" aria-hidden="true"></canvas>
+  <div id="answer" aria-live="polite"><div id="name" class="huge"></div><div id="by"></div></div></div>
+ <div class="wbar"><div id="count-wai"></div><button type="button" id="act" class="go-big">REVEAL ANSWER</button>
+  <div class="right"><button type="button" id="wai-restart">RESTART</button><button type="button" id="play-full" data-full>Full screen</button><button type="button" id="play-menu" data-menu>MAIN MENU</button></div></div>
+</section>
+<section id="wai-end" class="wai" hidden><h2>That’s a wrap!</h2><p id="end-line"></p>
+ <div><button type="button" class="go-big" id="wai-again">PLAY AGAIN</button><button type="button" id="end-menu" data-menu>MAIN MENU</button></div></section>
+<div class="wai" style="display:contents">
+<dialog id="wai-how"><div class="in"><h2>How to play</h2>
+ <p>Pick a category and difficulty, then press START GAME. Everyone shouts out what they think the close-up is. The host reveals the answer, then moves to the next picture.</p>
+ <p><kbd>Space</kbd> reveal the answer<br><kbd>→</kbd> next image<br><kbd>Esc</kbd> main menu<br><kbd>F</kbd> full screen on or off</p>
+ <h3>Playing on the TV</h3><p>Plug an HDMI cable from the laptop into the TV and pick that HDMI input with the TV remote. On Windows press Windows + P and choose Duplicate. On a Mac open System Settings, then Displays, and choose to mirror.</p>
+ <button type="button" id="how-shut">Got it</button></div></dialog>
+<dialog id="wai-cred"><div class="in"><h2>Photo credits</h2><p>This list gives away the answers. Every photo comes from Wikimedia Commons and has been resized, with close-ups cropped from it.</p><div id="credit-list"></div><p><button type="button" id="cred-shut">Close</button></p></div></dialog>
+</div>
+
+<script>
+{
+const WORDS={
+everyday:['Coffee Mug','Toilet Roll','Frying Pan','Light Bulb','Washing Machine','Remote Control','Door Handle','Shopping Bag','Salt Shaker','Alarm Clock','Wine Glass','Tin Opener','Kitchen Sink','Shower Curtain','Coat Hanger','Picture Frame','Phone Charger','Baseball Cap','Garden Hose','Paper Clip','Rubber Band','Tennis Ball','Bath Towel','Car Keys','Cereal Bowl','Chopping Board','Ironing Board','Wheelie Bin','Water Bottle','Lunch Box','Sofa Cushion','Desk Lamp','Pencil Case','Birthday Card','Shoe Rack','Wooden Spoon','Dining Table','Rocking Chair','Sleeping Bag','Tea Towel','Cheese Grater','Rolling Pin','Hair Dryer','Nail Clippers','Electric Kettle','Reading Glasses','Swimming Goggles','Tape Measure','Bicycle Helmet','Window Blind'],
+christmas:['Christmas Tree','Santa Hat','Candy Cane','Mince Pie','Christmas Cracker','Wrapping Paper','Gingerbread House','Fairy Lights','Roast Turkey','Snow Globe','Christmas Stocking','Advent Calendar','Mulled Wine','Jingle Bells','Christmas Pudding','Brussels Sprouts','Paper Crown','Yule Log','Santa’s Sleigh','Christmas Jumper']};
+const CATS=[['everyday','Everyday objects'],['christmas','Christmas words'],['mix','Mix of both']],
+ TIMES=[['30','30 sec'],['60','60 sec'],['own','Choose']],
+ SIZES=[['medium','Medium'],['large','Large'],['max','Max for screen']],
+ LOOKS=[['red','Red','#c4122f','#fff'],['green','Green','#0a5c3a','#fff'],['dark','Dark','#08080a','#fff'],['white','White','#fff','#15121a'],['yellow','Yellow','#ffd23f','#1c1206']],
+ SCALE={medium:.5,large:.75,max:1};
+const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches;
+const set={cat:'christmas',time:'60',own:90,size:'max',look:'red'},decks={};
+try{const s=JSON.parse(localStorage.getItem('lipread')||'{}');
+ for(const [k,l] of [['cat',CATS],['time',TIMES],['size',SIZES],['look',LOOKS]])if(l.some(o=>o[0]===s[k]))set[k]=s[k];
+ if(s.own>=15&&s.own<=300)set.own=+s.own}catch{}
+const save=()=>{try{localStorage.setItem('lipread',JSON.stringify(set))}catch{}};
+const limit=()=>set.time==='own'?set.own:+set.time;
+const say=s=>s<60?s+' seconds':Math.floor(s/60)+' min'+(s%60?' '+s%60+' sec':'');
+
+let state='home',fresh=true,score=0,log=[],word='',end=0,remain=0,tick=0,lastTap=0,lastSec=0,wake=null,audio=null;
+
+function options(id,key,list){
+ $(id).innerHTML=list.map(o=>`<button id="${key}-${o[0]}" data-v="${o[0]}"${o[2]?` style="background:${o[2]};color:${o[3]}"`:''}>${o[1]}</button>`).join('');
+ $(id).onclick=e=>{const b=e.target.closest('button');if(b){set[key]=b.dataset.v;paint()}};
+}
+function paint(){
+ for(const [id,key] of [['cats','cat'],['times','time'],['sizes','size'],['looks','look']])
+  for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===set[key]);
+ document.documentElement.dataset.look=set.look;
+ $('step').hidden=set.time!=='own';$('secs').textContent=say(set.own);
+ save();
+}
+function show(s){
+ state=s;const g=['ready','play','paused','over'];
+ $('home').hidden=s!=='home';$('setup').hidden=s!=='setup';$('game').hidden=!g.includes(s);
+ for(const i of g)$(i).hidden=s!==i;
+ layout();
+}
+// If the phone is upright or rotation-locked, turn the game itself sideways.
+function layout(){
+ const g=$('game'),w=innerWidth,h=innerHeight,turn=touch&&h>w;
+ g.classList.toggle('turn',turn);
+ g.style.cssText=turn?`width:${h}px;height:${w}px;transform:translateX(${w}px) rotate(90deg)`:'';
+ if(state==='play')fit();
+}
+// Try the phrase on one line and on two, and keep whichever can be bigger.
+function fit(){
+ const el=$('word'),W=$('tap').clientWidth,H=$('tap').clientHeight*.96;let best=0,txt=word;
+ el.style.fontSize='100px';
+ for(const t of [word,word.replace(' ','\n')]){
+  el.textContent=t;const k=Math.min(W/el.offsetWidth,H/el.offsetHeight);
+  if(k>best){best=k;txt=t}
+ }
+ el.textContent=txt;el.style.fontSize=Math.floor(best*98*SCALE[set.size])+'px';
+}
+function draw(){
+ let d=decks[set.cat];
+ if(!d||!d.length){
+  d=set.cat==='mix'?[...WORDS.everyday,...WORDS.christmas]:[...WORDS[set.cat]];
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  if(d.at(-1)===word)d.reverse();
+  decks[set.cat]=d;
+ }
+ word=d.pop();
+}
+function beep(f,len,at=0){
+ if(!audio)return;
+ try{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+at;
+  o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.35,t);v.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(v).connect(audio.destination);o.start(t);o.stop(t+len)}catch{}
+}
+async function awake(){try{if(!wake||wake.released)wake=await navigator.wakeLock.request('screen')}catch{}}
+function prepare(){
+ try{if(navigator.audioSession)navigator.audioSession.type='ambient';audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}
+ awake();
+ if(touch&&!document.fullscreenElement){try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch{}}
+}
+function stop(){clearInterval(tick);tick=0}
+function begin(){
+ prepare();stop();score=0;log=[];remain=limit()*1000;fresh=true;countdown(5,'Headphones on, phone up!');
+}
+function countdown(n,cue='Hold me up!'){
+ stop();$('cue').textContent=cue;show('ready');$('count').textContent=n;
+ tick=setInterval(()=>{if(--n>0){$('count').textContent=n;beep(440,.12)}else{beep(880,.3);if(fresh){draw();fresh=false}run()}},1000);
+}
+function run(){
+ stop();end=performance.now()+remain;lastTap=performance.now();lastSec=0;show('play');clock();tick=setInterval(clock,100);
+}
+function clock(){
+ remain=Math.max(0,end-performance.now());const s=Math.ceil(remain/1000);
+ $('clock').textContent=s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s;
+ $('clock').classList.toggle('low',s<=10);$('score').textContent='Score '+score;
+ if(s!==lastSec){if(s<=5&&s>0)beep(600,.09);lastSec=s}
+ if(!remain)finish();
+}
+function next(){
+ const now=performance.now();
+ if(state!=='play'||now-lastTap<500||now>=end)return;
+ lastTap=now;log.push([word,true]);
+ score++;const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');beep(988,.12);beep(1319,.25,.1);try{navigator.vibrate?.(60)}catch{}
+ draw();fit();clock();
+}
+// The guesser looks at the screen to press Skip, so hide the next word until the phone is back up. The clock waits.
+function skip(){
+ if(state!=='play'||performance.now()>=end)return;
+ remain=end-performance.now();log.push([word,false]);fresh=true;countdown(3);
+}
+function pause(){
+ if(state==='ready'){stop();}
+ else if(state==='play'){remain=Math.max(0,end-performance.now());stop()}
+ else return;
+ $('left').textContent=say(Math.ceil(remain/1000))+' left, score '+score;show('paused');
+}
+function finish(){
+ stop();beep(523,.3);beep(392,.3,.25);beep(262,.7,.5);try{navigator.vibrate?.([200,100,400])}catch{}
+ $('final').textContent=score;$('said').textContent=score===1?'word guessed correctly':'words guessed correctly';
+ $('list').innerHTML=log.map(([w,ok])=>`<span${ok?'':' class="no"'}>${w}</span>`).join('');
+ show('over');
+ // Ignore a late tap meant for the last word.
+ const b=$('over').querySelectorAll('button');b.forEach(x=>x.disabled=true);setTimeout(()=>b.forEach(x=>x.disabled=false),1200);
+}
+function leave(to){
+ stop();try{wake?.release()}catch{}wake=null;
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ show(to);
+}
+const cycle=(key,list)=>{const i=list.findIndex(o=>o[0]===set[key]);set[key]=list[(i+1)%list.length][0];paint();return list.find(o=>o[0]===set[key])[1]};
+
+options('cats','cat',CATS);options('times','time',TIMES);options('sizes','size',SIZES);options('looks','look',LOOKS);
+$('start').onclick=()=>show('setup');
+$('how').onclick=()=>$('help').showModal();$('shut').onclick=()=>$('help').close();
+$('less').onclick=()=>{set.own=Math.max(15,set.own-15);paint()};
+$('more').onclick=()=>{set.own=Math.min(300,set.own+15);paint()};
+$('begin').onclick=$('again').onclick=$('restart').onclick=begin;
+$('resume').onclick=()=>{prepare();countdown(3)};
+$('pause').onclick=pause;$('skip').onclick=skip;
+$('recolour').onclick=()=>cycle('look',LOOKS);
+$('resize').onclick=e=>{e.target.textContent='Word size: '+cycle('size',SIZES)};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>leave(b.dataset.go));
+$('tap').addEventListener('pointerdown',e=>{if(e.button===0)next()});
+$('tap').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();next()}});
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('resize',layout);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.fonts?.ready.then(layout);document.fonts?.load('40px "Lilita One"').then(layout).catch(()=>{});
+paint();show('home');
+}
+</script>
+<script src="what-am-i/photos.js"></script>
+<script src="what-am-i/game.js"></script>
+</body>
+</html>
