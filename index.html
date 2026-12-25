@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Christmas party games</title>
-<meta name="claude:search" content="Two party games behind one home menu. Lip Reading: hold a phone above your head while friends silently mouth the word on screen. What Am I?: a picture quiz for a laptop on a big TV, showing extreme close-ups of everyday objects by category and difficulty, with a game-show reveal of the whole photo and its name. Bold full-screen design. Similar to Heads Up, charades and zoomed-in picture rounds.">
+<meta name="claude:search" content="Three party games behind one home menu. Lip Reading: hold a phone above your head while friends silently mouth the word on screen. What Am I?: a picture quiz showing extreme close-ups of everyday objects. Name That Country!: a capital city and flag quiz covering all 195 countries by continent, with a big reveal. Bold full-screen design for a laptop on a TV. Similar to Heads Up, charades, zoomed-in picture rounds and geography quizzes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="what-am-i/game.css">
+<link rel="stylesheet" href="name-that-country/game.css">
 <style>
 :root{--bg:#c4122f;--ink:#fff;--btn:#ffd23f;--bi:#3a0610;--soft:rgba(60,0,10,.32);color-scheme:only light}
 [data-look=green]{--bg:#0a5c3a;--soft:rgba(0,25,12,.38)}
@@ -96,6 +97,7 @@ dialog button{background:#c4122f;color:#fff;width:100%}
  <h1>Pick a party game</h1>
  <button type="button" id="pick-lip"><i id="hub-lip"></i><span class="cap"><strong>Lip Reading</strong><span>Mouth the words, guess the phrase. Play on a phone, held sideways.</span></span></button>
  <button type="button" id="pick-wai"><span class="pic" style="background-image:url(what-am-i/photos/food/09-medium.webp)"></span><span class="q huge" aria-hidden="true">?</span><span class="cap"><strong>What Am I?</strong><span>Name the object from a tiny close-up. Play on a laptop plugged into the TV.</span></span></button>
+ <button type="button" id="pick-ntc"><span class="pic"></span><span class="cap"><strong>Name That Country!</strong><span>Name the country from its capital city and flag. Play on a TV, laptop or phone.</span></span></button>
 </main>
 
 <!-- GAME 1: LIP READING -->
@@ -191,6 +193,43 @@ dialog button{background:#c4122f;color:#fff;width:100%}
  <button type="button" id="how-shut">Got it</button></div></dialog>
 <dialog id="wai-cred"><div class="in"><h2>Photo credits</h2><p>This list gives away the answers. Every photo comes from Wikimedia Commons and has been resized, with close-ups cropped from it.</p><div id="credit-list"></div><p><button type="button" id="cred-shut">Close</button></p></div></dialog>
 </div>
+
+<!-- GAME 3: NAME THAT COUNTRY! -->
+<section id="ntc" data-c="mix" hidden>
+ <div id="ntc-menu">
+  <header><div><h1>NAME THAT COUNTRY!</h1><p>Can you identify the country from its capital city and flag?</p></div>
+   <button type="button" id="ntc-help">How to play</button><button type="button" id="ntc-showlist">Country list</button><button type="button" id="ntc-sound">Sound on</button><button type="button" id="ntc-full">Full screen</button><button type="button" id="ntc-hub" data-hub>All games</button></header>
+  <div id="ntc-conts" role="group" aria-label="Continent"></div>
+  <div id="ntc-set">
+   <fieldset><legend>Number of questions</legend><div class="opt" id="ntc-count"></div></fieldset>
+   <fieldset><legend>Order</legend><div class="opt" id="ntc-order"></div></fieldset>
+   <fieldset><legend>Used questions</legend><div class="opt" id="ntc-repeat"></div></fieldset>
+   <div id="ntc-go"><button type="button" id="ntc-resume" hidden></button><button type="button" id="ntc-start" class="main">START ROUND</button></div>
+   <div id="ntc-info"><span id="ntc-sum"></span><button type="button" id="ntc-forget" hidden>Forget used questions</button><span id="ntc-ready"></span></div>
+  </div>
+ </div>
+ <div id="ntc-load" hidden><h2 id="ntc-loading">Loading the flags</h2><div class="track"><i id="ntc-track"></i></div><p id="ntc-msg"></p>
+  <div class="row"><button type="button" class="main" id="ntc-again" hidden>TRY AGAIN</button><button type="button" id="ntc-back" hidden>Main menu</button></div></div>
+ <div id="ntc-play" hidden>
+  <div id="ntc-top"><div><div id="ntc-num" class="huge"></div><p id="ntc-of"></p></div><div><p id="ntc-where"></p><p id="ntc-left"></p></div></div>
+  <div id="ntc-bar"><i id="ntc-prog"></i></div>
+  <div id="ntc-q"><div id="ntc-cap" class="huge"></div><div id="ntc-flag"></div>
+   <div id="ntc-zone" aria-live="polite"><p id="ntc-ask-line">Can you name the country?</p><div id="ntc-ans"><p>THE ANSWER IS:</p><div id="ntc-name" class="huge"></div><p id="ntc-note"></p></div></div></div>
+  <div id="ntc-ctl"><div><button type="button" id="ntc-prev">Previous question</button><button type="button" id="ntc-next">Next question</button></div>
+   <button type="button" id="ntc-act" class="main">REVEAL ANSWER</button>
+   <div><button type="button" id="ntc-restart">Restart round</button><button type="button" id="ntc-full2">Full screen</button><button type="button" id="ntc-tomenu">Main menu</button></div></div>
+ </div>
+ <div id="ntc-end" hidden><h2>Round complete!</h2><p id="ntc-done"></p>
+  <div class="row"><button type="button" class="main" id="ntc-newround">NEW ROUND</button><button type="button" id="ntc-replay">Play these questions again</button><button type="button" id="ntc-endmenu">Main menu</button></div></div>
+ <dialog id="ntc-ask"><div class="in"><h2 id="ntc-ask-title"></h2><p id="ntc-ask-text"></p><div class="row"><button type="button" class="yes" id="ntc-yes"></button><button type="button" id="ntc-no">Keep playing</button></div></div></dialog>
+ <dialog id="ntc-how"><div class="in"><h2>How to play</h2>
+  <p>Pick a continent, choose how many questions you want, then press START ROUND. Read out the capital city and let everyone study the flag. When they’ve guessed, the host reveals the answer.</p>
+  <p><kbd>Space</kbd> reveal the answer<br><kbd>→</kbd> next question<br><kbd>←</kbd> previous question<br><kbd>Esc</kbd> main menu<br><kbd>F</kbd> full screen on or off</p>
+  <h3>Used questions</h3><p>With “No repeats”, a country never comes up twice in a round, and later rounds use fresh countries until they run out. “Allow repeats” draws every question from the whole list.</p>
+  <h3>Playing on the TV</h3><p>Plug an HDMI cable from the laptop into the TV and pick that HDMI input with the TV remote. On Windows press Windows + P and choose Duplicate. On a Mac open System Settings, then Displays, and choose to mirror.</p>
+  <button type="button" class="yes" id="ntc-how-shut">Got it</button></div></dialog>
+ <dialog id="ntc-list"><div class="in"><h2>Country list</h2><p>This list gives away the answers. It uses each country’s official or constitutional capital, and the notes explain any that are shared, disputed or recently moved. Flags are from Wikimedia Commons.</p><div id="ntc-list-body"></div><p><button type="button" class="yes" id="ntc-list-shut">Close</button></p></div></dialog>
+</section>
 
 <script>
 {
@@ -342,5 +381,8 @@ paint();show('home');
 </script>
 <script src="what-am-i/photos.js"></script>
 <script src="what-am-i/game.js"></script>
+<script src="name-that-country/countries.js"></script>
+<script src="name-that-country/maps.js"></script>
+<script src="name-that-country/game.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// "What Am I?" picture quiz, plus the Home menu that chooses between the two games.
+// "What Am I?" picture quiz, plus the Home menu that chooses between the games.
 // The pictures are listed in photos.js. See README.md for how to add more.
 {
 const LEVELS=[['easy','Easy'],['medium','Medium'],['hard','Hard']];
@@ -36,10 +36,11 @@ function fanfare(){
 // ---------- screens ----------
 function go(v){
  view=v;
- $('lip').hidden=v!=='lip';$('hub').hidden=v!=='hub';
+ $('lip').hidden=v!=='lip';$('hub').hidden=v!=='hub';$('ntc').hidden=v!=='ntc';
  for(const s of ['menu','play','end'])$('wai-'+s).hidden=v!==s;
  if(v!=='play'){cancelAnimationFrame(raf)}
 }
+window.openGame=go; // Lets the Name That Country! game open itself from the Home menu.
 const looks=()=>{const l=set.look==='system'?(night.matches?'dark':'light'):set.look;document.querySelectorAll('.wai').forEach(e=>e.dataset.look=l)};
 function paint(){
  for(const [id,key] of [['wai-cats','cat'],['wai-levels','level'],['wai-looks','look']])
